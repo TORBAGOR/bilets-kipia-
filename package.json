@@ -1,0 +1,14 @@
+{
+  "name": "kipia-s190",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Билеты С-190, слесарь по КИПиА 5-6 разряд",
+  "scripts": {
+    "build": "echo ok"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  }
+}
