@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КИПиА · билеты С-190</title>
+<style>
+:root{--bg:#0a1020;--card:#121b2d;--line:#23324c;--fg:#e9eff9;--dim:#8fa2bf;--acc:#4d9fff;--ok:#33d69f;--mid:#ffc65c;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0 auto;padding:12px 12px 40px;max-width:720px;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,sans-serif;line-height:1.55}
+h1{font-size:1.28rem;margin:0 0 .2rem;line-height:1.25}
+h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:1.6rem 0 .6rem}
+.sub{color:var(--dim);font-size:.82rem;margin:0 0 1rem}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:0 0 1rem}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:.55rem .25rem;text-align:center}
+.stat b{display:block;font-size:1.1rem}
+.stat span{font-size:.62rem;color:var(--dim)}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+.big{display:block;width:100%;padding:.9rem 1rem;margin:.45rem 0;border-radius:.85rem;border:1px solid var(--line);background:var(--card);color:var(--fg);text-align:left}
+.big.acc{background:linear-gradient(180deg,#1f6fe0,#1657b8);border-color:#2b7ff0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}
+.tk{display:flex;align-items:center;gap:.6rem;padding:.75rem;border-radius:.75rem;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.tk b{font-size:1.05rem;width:1.8rem;height:1.8rem;border-radius:50%;background:#1b2942;display:grid;place-items:center;flex:none}
+.tk span{font-size:.68rem;color:var(--dim)}
+.line{padding:.72rem 1rem;border-radius:.75rem;border:1px solid var(--line);background:var(--card);color:var(--fg);margin:.3rem 0;width:100%}
+.danger{color:var(--bad)}
+.row{display:flex;gap:.45rem}
+.bar{display:flex;align-items:center;gap:.55rem;margin:.2rem 0 1rem}
+.ico{background:none;border:1px solid var(--line);color:var(--fg);width:2.2rem;height:2.2rem;border-radius:.6rem;font-size:1.05rem;flex:none}
+.prog{flex:1;font-size:.88rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{font-size:.78rem;color:var(--dim);flex:none}
+.chip{display:inline-block;font-size:.68rem;color:var(--acc);background:rgba(77,159,255,.12);border:1px solid rgba(77,159,255,.25);padding:.2rem .55rem;border-radius:1rem;margin-bottom:.65rem}
+.q{font-size:1.1rem;font-weight:600;line-height:1.45;margin:0 0 .9rem}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:.85rem;padding:.85rem;margin:0 0 .9rem;font-size:.96rem}
+.lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ok);margin-bottom:.35rem}
+.warn{margin-top:.6rem;font-size:.84rem;color:var(--mid);border-left:2px solid var(--mid);padding-left:.6rem}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.2rem 0 .55rem}
+.rb{padding:.7rem .3rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:.84rem}
+.rb.ok.on{background:rgba(51,214,159,.2);border-color:var(--ok);color:var(--ok)}
+.rb.mid.on{background:rgba(255,198,92,.18);border-color:var(--mid);color:var(--mid)}
+.rb.bad.on{background:rgba(255,107,107,.18);border-color:var(--bad);color:var(--bad)}
+.rv{border-top:1px solid var(--line);padding-top:.9rem;margin-top:.9rem}
+.qq{font-weight:600;font-size:.96rem;margin:0 0 .55rem;line-height:1.45}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:.85rem;padding:.85rem;margin-bottom:.4rem;font-size:.94rem}
+.dim{color:var(--dim);font-size:.8rem}
+.fine{color:var(--dim);font-size:.7rem;margin-top:1.5rem;line-height:1.5}
+.inp{width:100%;padding:.8rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const DATA=__DATA__;
+const TOPICS={electro:'Электротехника',measure:'Измерения',auto:'Автоматика',service:'Эксплуатация',safety:'Охрана труда'};
+const FLAT=[];
+DATA.forEach(function(t){t.q.forEach(function(q){FLAT.push(Object.assign({},q,{n:t.n}))})});
+const KEY='kipia_s190_v1';
+let SRS={};
+try{SRS=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){SRS={}}
+let FS=1;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function shuffle(a){for(let i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(SRS))}catch(e){}}
+function rate(id,r){var e=SRS[id]||{c:0};e.r=r;e.c=(e.c||0)+1;e.t=Date.now();e.due=Date.now()+[0,2,7][r]*86400000;SRS[id]=e;save()}
+function stats(){var k=0,m=0,b=0,n=0;FLAT.forEach(function(q){var e=SRS[q.id];if(!e||e.r===undefined){n++}else if(e.r===2){k++}else if(e.r===1){m++}else{b++}});return{k:k,m:m,b:b,n:n}}
+var view={name:'home'};
+
+function homeHTML(){
+  var s=stats();
+  var tks='';
+  DATA.forEach(function(t){
+    tks+='<button class="tk" data-act="ticket" data-n="'+t.n+'"><b>'+t.n+'</b><span>'+t.q.length+' вопросов</span></button>';
+  });
+  return '<header><h1>Слесарь по КИПиА · 5–6 разряд</h1>'
+   +'<p class="sub">Билеты С-190 · 10 билетов · 50 вопросов · офлайн</p></header>'
+   +'<div class="stat">'
+   +'<div><b style="color:var(--ok)">'+s.k+'</b><span>знаю</span></div>'
+   +'<div><b style="color:var(--mid)">'+s.m+'</b><span>шатко</span></div>'
+   +'<div><b style="color:var(--bad)">'+s.b+'</b><span>не знаю</span></div>'
+   +'<div><b>'+s.n+'</b><span>не начато</span></div>'
+   +'</div>'
+   +'<button class="big acc" data-act="exam">Экзамен · 20 случайных вопросов</button>'
+   +'<button class="big" data-act="weak">Тренировка слабых мест</button>'
+   +'<button class="big" data-act="all">Все 50 вопросов подряд</button>'
+   +'<h2>Билеты</h2><div class="grid">'+tks+'</div>'
+   +'<h2>Ещё</h2>'
+   +'<button class="line" data-act="search">Поиск по вопросам</button>'
+   +'<div class="row"><button class="line" data-act="fsdown">A−</button><button class="line" data-act="fsup">A+</button></div>'
+   +'<button class="line danger" data-act="reset">Сбросить прогресс</button>'
+   +'<p class="fine">Режим «Экзамен»: ответы скрыты до конца, потом показываются все эталонные ответы с разбором. '
+   +'Места с пометкой ⚠ — расхождения с лекцией или пробелы, их надо сверить с инструкцией предприятия. '
+   +'Прогресс хранится только на этом устройстве.</p>';
+}
+
+function rbtn(id,r,label,cls){
+  var e=SRS[id];
+  var on=(e&&e.r===r)?' on':'';
+  return '<button class="rb '+cls+on+'" data-act="rate" data-id="'+id+'" data-r="'+r+'">'+label+'</button>';
+}
+
+function cardHTML(){
+  var v=view,q=v.list[v.i],n=v.list.length;
+  var shown=(v.mode!=='exam')&&v.showAnswer;
+  var btns='';
+  if(v.mode==='exam'){
+    btns='<button class="big acc" data-act="next">'+(v.i+1<n?'Ответил — дальше':'Завершить и показать ответы')+'</button>';
+  }else if(!shown){
+    btns='<button class="big acc" data-act="reveal">Показать ответ</button>';
+  }else{
+    btns='<div class="rate">'+rbtn(q.id,2,'Знаю','ok')+rbtn(q.id,1,'Шатко','mid')+rbtn(q.id,0,'Не знаю','bad')+'</div>'
+      +'<button class="big acc" data-act="next">'+(v.i+1<n?'Следующий вопрос':'Завершить')+'</button>';
+  }
+  return '<div class="bar"><button class="ico" data-act="home">←</button>'
+   +'<span class="prog">'+esc(v.title)+'</span><span class="cnt">'+(v.i+1)+'/'+n+'</span></div>'
+   +'<div class="chip">Билет '+q.n+' · '+esc(TOPICS[q.t]||'')+'</div>'
+   +'<div class="q">'+esc(q.q)+'</div>'
+   +(shown?'<div class="ans"><div class="lbl">Эталонный ответ</div>'+esc(q.a)
+      +(q.w?'<div class="warn">⚠ '+esc(q.w)+'</div>':'')+'</div>':'')
+   +btns;
+}
+
+function reviewHTML(){
+  var v=view,k=0,m=0,b=0;
+  v.list.forEach(function(q){var e=SRS[q.id];if(e){if(e.r===2)k++;else if(e.r===1)m++;else b++}});
+  var items='';
+  v.list.forEach(function(q,i){
+    items+='<div class="rv"><div class="chip">'+(i+1)+'. Билет '+q.n+' · '+esc(TOPICS[q.t]||'')+'</div>'
+     +'<div class="qq">'+esc(q.q)+'</div>'
+     +'<div class="ans"><div class="lbl">Эталонный ответ</div>'+esc(q.a)
+     +(q.w?'<div class="warn">⚠ '+esc(q.w)+'</div>':'')+'</div>'
+     +'<div class="rate">'+rbtn(q.id,2,'Знаю','ok')+rbtn(q.id,1,'Шатко','mid')+rbtn(q.id,0,'Не знаю','bad')+'</div></div>';
+  });
+  return '<div class="bar"><button class="ico" data-act="home">←</button>'
+   +'<span class="prog">'+esc(v.title)+' · разбор</span></div>'
+   +'<div class="sum">Знаю: <b style="color:var(--ok)">'+k+'</b> · шатко: <b style="color:var(--mid)">'+m+'</b> · не знаю: <b style="color:var(--bad)">'+b+'</b><br>'
+   +'<span class="dim">Отметьте каждый ответ — приложение запомнит и вернётся к слабым</span></div>'
+   +items
+   +'<button class="big acc" data-act="again">Пройти заново</button>'
+   +'<button class="big" data-act="home">На главную</button>';
+}
+
+function resultsHTML(q){
+  var s=(view.query||'').trim().toLowerCase();
+  var res=FLAT.filter(function(x){return !s||(x.q+' '+x.a).toLowerCase().indexOf(s)>=0});
+  var out='';
+  res.slice(0,60).forEach(function(x){
+    out+='<div class="rv"><div class="chip">Билет '+x.n+' · '+esc(TOPICS[x.t]||'')+'</div>'
+      +'<div class="qq">'+esc(x.q)+'</div><div class="ans">'+esc(x.a)+'</div></div>';
+  });
+  return '<div class="dim" style="margin-bottom:.5rem">Найдено: '+res.length+'</div>'+out;
+}
+
+function searchHTML(){
+  return '<div class="bar"><button class="ico" data-act="home">←</button><span class="prog">Поиск по вопросам</span></div>'
+   +'<input id="sq" class="inp" placeholder="расход, ППР, инструктаж, Кирхгоф…" value="'+esc(view.query||'')+'">'
+   +'<div id="res" style="margin-top:.8rem">'+resultsHTML()+'</div>';
+}
+
+function render(){
+  var app=document.getElementById('app');
+  var h='';
+  if(view.name==='home')h=homeHTML();
+  else if(view.name==='card')h=cardHTML();
+  else if(view.name==='review')h=reviewHTML();
+  else if(view.name==='search')h=searchHTML();
+  app.innerHTML=h;
+  document.documentElement.style.fontSize=(16*FS)+'px';
+}
+
+function go(v){view=v;render();window.scrollTo(0,0)}
+
+function startList(mode,list,title){
+  if(!list.length){alert('Пока нечего тренировать — сначала пройдите вопросы.');return}
+  go({name:'card',mode:mode,list:list,i:0,showAnswer:false,title:title});
+}
+
+document.addEventListener('input',function(ev){
+  if(ev.target.id!=='sq')return;
+  view.query=ev.target.value;
+  var box=document.getElementById('res');
+  if(box)box.innerHTML=resultsHTML();
+});
+
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-act]');
+  if(!el)return;
+  var a=el.getAttribute('data-act');
+
+  if(a==='home'){go({name:'home'});return}
+
+  if(a==='exam'){startList('exam',shuffle(FLAT.slice()).slice(0,20),'Экзамен');return}
+
+  if(a==='weak'){
+    var weak=FLAT.filter(function(q){var e=SRS[q.id];return !e||e.r===undefined||e.r<=1});
+    var list=shuffle(weak.slice()).slice(0,20);
+    startList('weak',list,'Тренировка слабых');
+    return;
+  }
+
+  if(a==='all'){startList('all',FLAT.slice(),'Все вопросы');return}
+
+  if(a==='ticket'){
+    var n=+el.getAttribute('data-n');
+    var t=DATA.filter(function(x){return x.n===n})[0];
+    startList('ticket',t.q.map(function(q){return Object.assign({},q,{n:t.n})}),'Билет '+n);
+    return;
+  }
+
+  if(a==='search'){go({name:'search',query:''});return}
+
+  if(a==='fsup'){FS=Math.min(1.6,FS+0.1);render();return}
+  if(a==='fsdown'){FS=Math.max(0.85,FS-0.1);render();return}
+
+  if(a==='reset'){
+    if(confirm('Сбросить всю статистику и оценки?')){SRS={};save();render()}
+    return;
+  }
+
+  if(a==='reveal'){view.showAnswer=true;render();return}
+
+  if(a==='rate'){
+    rate(el.getAttribute('data-id'),+el.getAttribute('data-r'));
+    render();
+    return;
+  }
+
+  if(a==='next'){
+    if(view.i+1<view.list.length){view.i++;view.showAnswer=false;render();window.scrollTo(0,0)}
+    else{go({name:'review',list:view.list,title:(view.mode==='exam'?'Экзамен':'Билет')})}
+    return;
+  }
+
+  if(a==='again'){
+    go({name:'card',mode:view.mode||'ticket',list:view.list,i:0,showAnswer:false,title:view.title});
+    return;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
