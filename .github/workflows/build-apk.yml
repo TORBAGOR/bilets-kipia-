@@ -18,10 +18,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      - name: show android sdk
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME"
 
       - name: install deps
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: add android platform
         run: npx cap add android
@@ -30,7 +33,7 @@ jobs:
         run: npx cap sync android
 
       - name: build debug apk
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
